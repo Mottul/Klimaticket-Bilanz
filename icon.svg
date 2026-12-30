@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+  <!-- Zug -->
+  <rect x="136" y="84" width="240" height="286" rx="52" fill="#ffffff"/>
+  <rect x="168" y="126" width="176" height="104" rx="18" fill="#1e3a8a"/>
+  <circle cx="184" cy="300" r="18" fill="#facc15"/>
+  <circle cx="328" cy="300" r="18" fill="#facc15"/>
+  <path d="M186 386 L146 440 M326 386 L366 440 M170 414 H342" stroke="#ffffff" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <!-- Häkchen -->
+  <circle cx="378" cy="378" r="74" fill="#facc15" stroke="#1e3a8a" stroke-width="12"/>
+  <polyline points="342,380 367,405 414,354" fill="none" stroke="#1e3a8a" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

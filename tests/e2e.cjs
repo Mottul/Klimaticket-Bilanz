@@ -174,16 +174,29 @@ function server() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'horizontal scrollbar in ' + v);
   }
 
-  // Service Worker: startet offline und lässt Caches anderer Apps derselben Domain in Ruhe
-  await page.evaluate(() => caches.open('andere-app-v1'));
+  // Startet offline
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await ctx.setOffline(true);
   await page.reload();
   assert.equal(await text('.brand span'), 'Klimaticket-Bilanz');
   assert.match(await text('#zuletzt-list'), /Hall/);
-  assert.ok(await page.evaluate(() => caches.has('andere-app-v1')));
   await ctx.setOffline(false);
+
+  // Service Worker: räumt beim Aktivieren nur eigene alte Caches weg, nicht die anderer Apps der Domain
+  const swCtx = await browser.newContext();
+  const swSeite = await swCtx.newPage();
+  await swSeite.goto(url + 'manifest.json'); // gleiche Herkunft, aber noch ohne Service Worker
+  await swSeite.evaluate(async () => {
+    await caches.open('andere-app-v1');
+    await caches.open('klimaticketbilanz-v0');
+  });
+  await swSeite.goto(url);
+  await swSeite.waitForFunction(async () => (await navigator.serviceWorker.ready).active.state === 'activated');
+  const cacheNamen = await swSeite.evaluate(() => caches.keys());
+  assert.ok(cacheNamen.includes('andere-app-v1'), 'Cache einer anderen App wurde gelöscht');
+  assert.ok(!cacheNamen.includes('klimaticketbilanz-v0'), 'eigener alter Cache blieb liegen');
+  await swCtx.close();
 
   assert.deepEqual(fehler, []);
   await browser.close();
